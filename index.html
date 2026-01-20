@@ -1,0 +1,390 @@
+<doctype html>
+  <html lang="id">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Barcode TTE</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        box-sizing: border-box;
+      }
+
+      * {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+
+      .input-field:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .btn-download {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        transition: all 0.3s ease;
+      }
+
+      .btn-download:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+      }
+
+      .card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      }
+
+      .qr-container {
+        background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 16px;
+        padding: 24px;
+      }
+
+      .toast {
+        animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-20px);
+          opacity: 0;
+        }
+
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes fadeOut {
+        to {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+      }
+
+      .icon-badge {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  </head>
+
+  <body class="h-full w-full bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 overflow-auto">
+    <div class="min-h-full w-full flex items-center justify-center p-4 sm:p-6">
+      <div class="card w-full max-w-md p-6 sm:p-8">
+        <!-- Header -->
+        <div class="flex items-center gap-4 mb-6">
+          <div class="icon-badge">
+            <svg width="24" height="24" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="7" height="7" rx="1" fill="#3b82f6" />
+              <rect x="14" y="3" width="7" height="7" rx="1" fill="#3b82f6" />
+              <rect x="3" y="14" width="7" height="7" rx="1" fill="#3b82f6" />
+              <rect x="14" y="14" width="3" height="3" fill="#3b82f6" />
+              <rect x="18" y="14" width="3" height="3" fill="#3b82f6" />
+              <rect x="14" y="18" width="3" height="3" fill="#3b82f6" />
+              <rect x="18" y="18" width="3" height="3" fill="#3b82f6" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="pageTitle" class="text-xl sm:text-2xl font-bold text-slate-800">Barcode TTE (QR)</h1>
+            <p class="text-sm text-slate-500">Generator Tanda Tangan Elektronik</p>
+          </div>
+        </div><!-- Toast Notification -->
+        <div id="toast" class="hidden fixed top-4 left-1/2 transform -translate-x-1/2 z-50">
+          <div class="toast bg-red-500 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-2">
+            <svg width="20" height="20" viewbox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg><span id="toastMessage">Pesan error</span>
+          </div>
+        </div><!-- Form -->
+        <form id="qrForm" class="space-y-4">
+          <div><label for="jabatan" class="block text-sm font-medium text-slate-700 mb-1.5">Jabatan sesuai SK</label> <input type="text" id="jabatan" name="jabatan" class="input-field w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-800 placeholder-slate-400" placeholder="Contoh: Kepala Seksi Pelayanan">
+          </div>
+          <div><label for="instansi" class="block text-sm font-medium text-slate-700 mb-1.5">Instansi</label> <input type="text" id="instansi" name="instansi" class="input-field w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-800 placeholder-slate-400" placeholder="Contoh: Dinas Kependudukan dan Pencatatan Sipil">
+          </div>
+          <div><label for="nama" class="block text-sm font-medium text-slate-700 mb-1.5">Nama Lengkap</label> <input type="text" id="nama" name="nama" class="input-field w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-800 placeholder-slate-400" placeholder="Contoh: Dr. Ahmad Sudirman, M.Si">
+          </div>
+          <div><label for="nip" class="block text-sm font-medium text-slate-700 mb-1.5">NIP</label> <input type="text" id="nip" name="nip" class="input-field w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-800 placeholder-slate-400" placeholder="Contoh: 198501152010011002">
+          </div>
+          <div><label for="pangkat" class="block text-sm font-medium text-slate-700 mb-1.5">Pangkat / Golongan</label> <input type="text" id="pangkat" name="pangkat" class="input-field w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-800 placeholder-slate-400" placeholder="Contoh: Pembina / IV-a">
+          </div><button type="submit" id="btnGenerate" class="btn-primary w-full py-3.5 rounded-xl text-white font-semibold text-base mt-2"> Buat Barcode </button>
+        </form><!-- QR Code Result -->
+        <div id="qrResult" class="hidden mt-6">
+          <div class="qr-container">
+            <div id="qrcode" class="flex justify-center"></div>
+            <p class="text-center text-sm text-slate-600 mt-4 font-medium">Tanda Tangan Elektronik</p>
+          </div><button type="button" id="btnDownload" onclick="downloadQR()" class="btn-download w-full py-3.5 rounded-xl text-white font-semibold text-base mt-4 flex items-center justify-center gap-2">
+            <svg width="20" height="20" viewbox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg> Download QR </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Default configuration
+      const defaultConfig = {
+        page_title: 'Barcode TTE (QR)',
+        button_generate_text: 'Buat Barcode',
+        button_download_text: 'Download QR',
+        primary_color: '#3b82f6',
+        secondary_color: '#10b981',
+        background_color: '#f1f5f9',
+        text_color: '#1e293b',
+        card_color: '#ffffff',
+        font_family: 'Plus Jakarta Sans',
+        font_size: 16
+      };
+      let config = {
+        ...defaultConfig
+      };
+      let qrInstance = null;
+      // Show toast notification instead of alert
+      function showToast(message, isError = true) {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const toastDiv = toast.querySelector('div');
+        toastMessage.textContent = message;
+        toastDiv.className = `toast ${isError ? 'bg-red-500' : 'bg-green-500'} text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-2`;
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 3000);
+      }
+      // Generate QR Code
+      function generateQR(e) {
+        e.preventDefault();
+        const jabatan = document.getElementById('jabatan').value.trim();
+        const instansi = document.getElementById('instansi').value.trim();
+        const nama = document.getElementById('nama').value.trim();
+        const nip = document.getElementById('nip').value.trim();
+        const pangkat = document.getElementById('pangkat').value.trim();
+        if (!jabatan || !instansi || !nama || !nip || !pangkat) {
+          showToast('Semua data wajib diisi!', true);
+          return;
+        }
+        // Clear previous QR
+        const qrcodeEl = document.getElementById('qrcode');
+        qrcodeEl.innerHTML = '';
+        const dataQR = `TANDA TANGAN ELEKTRONIK
+      
+${jabatan}
+${instansi}
+${nama}
+${nip}
+${pangkat}`;
+        qrInstance = new QRCode(qrcodeEl, {
+          text: dataQR,
+          width: 200,
+          height: 200,
+          colorDark: config.text_color || defaultConfig.text_color,
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        document.getElementById('qrResult').classList.remove('hidden');
+        showToast('QR Code berhasil dibuat!', false);
+      }
+      // Download QR Code
+      function downloadQR() {
+        const canvas = document.querySelector('#qrcode canvas');
+        if (canvas) {
+          const link = document.createElement('a');
+          link.href = canvas.toDataURL('image/png');
+          link.download = 'barcode-tte.png';
+          link.click();
+          showToast('QR Code berhasil diunduh!', false);
+        }
+      }
+      // Config change handler
+      async function onConfigChange(newConfig) {
+        config = {
+          ...defaultConfig,
+          ...newConfig
+        };
+        // Update page title
+        document.getElementById('pageTitle').textContent = config.page_title || defaultConfig.page_title;
+        // Update button texts
+        document.getElementById('btnGenerate').textContent = config.button_generate_text || defaultConfig.button_generate_text;
+        const downloadBtn = document.getElementById('btnDownload');
+        const downloadText = config.button_download_text || defaultConfig.button_download_text;
+        downloadBtn.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+        </svg>
+        ${downloadText}
+      `;
+        // Apply font
+        const fontFamily = config.font_family || defaultConfig.font_family;
+        document.body.style.fontFamily = `${fontFamily}, sans-serif`;
+        // Apply font size scaling
+        const baseSize = config.font_size || defaultConfig.font_size;
+        document.getElementById('pageTitle').style.fontSize = `${baseSize * 1.5}px`;
+        document.querySelectorAll('label').forEach(el => {
+          el.style.fontSize = `${baseSize * 0.875}px`;
+        });
+        document.querySelectorAll('input').forEach(el => {
+          el.style.fontSize = `${baseSize}px`;
+        });
+      }
+      // Map to capabilities for color/font editing
+      function mapToCapabilities(cfg) {
+        return {
+          recolorables: [{
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (value) => {
+                cfg.background_color = value;
+                if (window.elementSdk) window.elementSdk.setConfig({
+                  background_color: value
+                });
+              }
+            },
+            {
+              get: () => cfg.card_color || defaultConfig.card_color,
+              set: (value) => {
+                cfg.card_color = value;
+                if (window.elementSdk) window.elementSdk.setConfig({
+                  card_color: value
+                });
+              }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (value) => {
+                cfg.text_color = value;
+                if (window.elementSdk) window.elementSdk.setConfig({
+                  text_color: value
+                });
+              }
+            },
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                cfg.primary_color = value;
+                if (window.elementSdk) window.elementSdk.setConfig({
+                  primary_color: value
+                });
+              }
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                cfg.secondary_color = value;
+                if (window.elementSdk) window.elementSdk.setConfig({
+                  secondary_color: value
+                });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => cfg.font_family || defaultConfig.font_family,
+            set: (value) => {
+              cfg.font_family = value;
+              if (window.elementSdk) window.elementSdk.setConfig({
+                font_family: value
+              });
+            }
+          },
+          fontSizeable: {
+            get: () => cfg.font_size || defaultConfig.font_size,
+            set: (value) => {
+              cfg.font_size = value;
+              if (window.elementSdk) window.elementSdk.setConfig({
+                font_size: value
+              });
+            }
+          }
+        };
+      }
+      // Map to edit panel values
+      function mapToEditPanelValues(cfg) {
+        return new Map([
+          ['page_title', cfg.page_title || defaultConfig.page_title],
+          ['button_generate_text', cfg.button_generate_text || defaultConfig.button_generate_text],
+          ['button_download_text', cfg.button_download_text || defaultConfig.button_download_text]
+        ]);
+      }
+      // Initialize
+      document.getElementById('qrForm').addEventListener('submit', generateQR);
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+      } else {
+        onConfigChange(defaultConfig);
+      }
+    </script>
+    <script>
+      (function() {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement('script');
+            d.innerHTML = "window.__CF$cv$params={r:'9c0f1dc0e4a46591',t:'MTc2ODkxNzgxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName('head')[0].appendChild(d)
+          }
+        }
+        if (document.body) {
+          var a = document.createElement('iframe');
+          a.height = 1;
+          a.width = 1;
+          a.style.position = 'absolute';
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = 'none';
+          a.style.visibility = 'hidden';
+          document.body.appendChild(a);
+          if ('loading' !== document.readyState) c();
+          else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c);
+          else {
+            var e = document.onreadystatechange || function() {};
+            document.onreadystatechange = function(b) {
+              e(b);
+              'loading' !== document.readyState && (document.onreadystatechange = e, c())
+            }
+          }
+        }
+      })();
+    </script>
+  </body>
+
+  </html>
